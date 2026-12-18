@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>El Mensaje Oculto</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{min-height:100vh;display:flex;align-items:center;justify-content:center;
+    background:radial-gradient(circle at 50% 30%,#14213d 0%,#0a1128 55%,#050814 100%);
+    font-family:Georgia,'Times New Roman',serif;color:#fff;overflow:hidden;padding:24px}
+  .stars span{position:fixed;width:2px;height:2px;background:#fff;border-radius:50%;opacity:.6;animation:tw 3s infinite ease-in-out}
+  @keyframes tw{0%,100%{opacity:.15}50%{opacity:.9}}
+  .card{max-width:520px;width:100%;text-align:center;position:relative;z-index:2}
+  .eye{font-size:54px;color:#FFD100;margin-bottom:12px;animation:pulse 2.5s infinite}
+  @keyframes pulse{0%,100%{text-shadow:0 0 10px #FFD10066}50%{text-shadow:0 0 30px #FFD100}}
+  .label{letter-spacing:6px;font-size:12px;color:#FFD100;text-transform:uppercase;margin-bottom:28px}
+  .seal{border:1px solid #FFD10055;border-radius:18px;padding:36px 26px;background:rgba(255,255,255,.03);
+    box-shadow:0 0 40px rgba(255,209,0,.08)}
+  #msg{font-size:24px;line-height:1.45;min-height:110px;opacity:0;transition:opacity 1.6s ease}
+  #msg.show{opacity:1}
+  .code{margin-top:22px;font-family:'Courier New',monospace;font-size:12px;color:#9aa5c4;letter-spacing:2px}
+  button{margin-top:30px;background:#FFD100;color:#0a1128;border:none;border-radius:30px;
+    padding:14px 28px;font-size:15px;font-weight:bold;font-family:inherit;cursor:pointer}
+  button:focus-visible{outline:3px solid #fff;outline-offset:3px}
+  .foot{margin-top:26px;font-size:12px;color:#7d88a8;font-style:italic}
+</style>
+</head>
+<body>
+<div class="stars" id="stars"></div>
+<main class="card">
+  <div class="eye" aria-hidden="true">◉</div>
+  <div class="label">Has encontrado el mensaje</div>
+  <div class="seal">
+    <p id="msg" aria-live="polite">Descifrando…</p>
+    <p class="code" id="code"></p>
+  </div>
+  <button type="button" id="again">Revelar otro mensaje</button>
+  <p class="foot">Este mensaje llegó a ti por una razón. Guárdalo en silencio.</p>
+</main>
+<script>
+(function(){
+  var frases=[
+    "Lo que hoy parece difícil, mañana será la historia que cuentes con orgullo.",
+    "No tienes que verlo todo claro para dar el siguiente paso.",
+    "Tu esfuerzo de hoy es la puerta que alguien abrirá mañana.",
+    "Las cosas grandes se construyen con pasos pequeños y constantes.",
+    "Hoy alguien necesita tu sonrisa más de lo que imaginas.",
+    "Eres más capaz de lo que crees y más fuerte de lo que sientes.",
+    "Cada día es una nueva oportunidad para hacerlo un poco mejor.",
+    "El trabajo en equipo convierte lo imposible en un plan.",
+    "No te compares: tu camino tiene su propio ritmo.",
+    "Una buena actitud no cambia el problema, pero cambia cómo lo resuelves.",
+    "Lo que haces con dedicación siempre deja huella.",
+    "Respira. Lo estás haciendo mejor de lo que piensas.",
+    "El éxito es la suma de pequeños esfuerzos repetidos cada día.",
+    "Hoy es un buen día para empezar algo que te haga sentir orgulloso.",
+    "Los errores no te detienen: te enseñan el atajo correcto.",
+    "Tu energía es contagiosa. Elige contagiar lo bueno.",
+    "Quien persevera, encuentra el camino aunque no exista mapa.",
+    "Agradece lo que tienes mientras trabajas por lo que quieres.",
+    "Detrás de cada meta cumplida hubo un día en que alguien decidió no rendirse.",
+    "Haz de hoy el día que tu yo del futuro te agradecerá.",
+    "La calma también es una forma de fuerza.",
+    "No esperes el momento perfecto: toma el momento y hazlo perfecto.",
+    "Lo que siembras con paciencia, florece con fuerza.",
+    "Un pequeño avance sigue siendo un avance.",
+    "Confía en el proceso; los resultados llegan a quienes no se detienen.",
+    "Tu talento abre puertas; tu actitud decide cuánto tiempo permanecen abiertas.",
+    "Hoy no necesitas ser perfecto, solo necesitas comenzar.",
+    "La diferencia entre lo ordinario y lo extraordinario es ese pequeño extra.",
+    "Cuando ayudas a otro a crecer, tú también creces.",
+    "Los desafíos son la forma en que la vida te pregunta cuánto lo quieres.",
+    "Celebra tus logros, por pequeños que parezcan.",
+    "La constancia vence lo que la prisa no alcanza.",
+    "Mira cuánto has avanzado, no solo cuánto te falta.",
+    "Tu mejor herramienta es una mente que no deja de aprender.",
+    "Hay días para avanzar y días para aprender. Ambos suman.",
+    "Las ideas valientes cambian la forma en que trabajamos.",
+    "Sé la razón por la que alguien hoy crea en las buenas personas.",
+    "El camino se hace más corto cuando se recorre en equipo.",
+    "Lo que hoy te reta, mañana será tu fortaleza.",
+    "Pon el corazón en lo que haces y el resultado hablará por ti.",
+    "Nada cambia si nada cambia. Empieza tú.",
+    "Tienes exactamente lo que necesitas para dar el siguiente paso.",
+    "La disciplina es recordar lo que quieres incluso en los días difíciles.",
+    "Un día a la vez, una meta a la vez.",
+    "Sonríe: has superado el cien por ciento de tus días difíciles.",
+    "Las metas grandes merecen paciencia grande.",
+    "Tu trabajo importa, aunque no siempre lo veas.",
+    "Hoy, elige progresar en lugar de preocuparte.",
+    "Detrás de cada experto hubo un principiante que no se rindió.",
+    "Que tu esfuerzo de hoy sea tu tranquilidad de mañana."
+  ];
+  var msg=document.getElementById("msg"),code=document.getElementById("code");
+  var last=-1;
+  try{last=parseInt(localStorage.getItem("oraculo_ultima")||"-1",10);}catch(e){}
+  function revelar(){
+    var i;
+    do{i=Math.floor(Math.random()*frases.length);}while(frases.length>1&&i===last);
+    last=i;
+    try{localStorage.setItem("oraculo_ultima",String(i));}catch(e){}
+    msg.classList.remove("show");
+    setTimeout(function(){
+      msg.textContent="“"+frases[i]+"”";
+      code.textContent="MENSAJE Nº "+String(i+1).padStart(3,"0")+" · DE "+frases.length;
+      msg.classList.add("show");
+    },700);
+  }
+  var s=document.getElementById("stars");
+  for(var k=0;k<45;k++){var d=document.createElement("span");
+    d.style.left=Math.random()*100+"%";d.style.top=Math.random()*100+"%";
+    d.style.animationDelay=(Math.random()*3)+"s";s.appendChild(d);}
+  document.getElementById("again").addEventListener("click",revelar);
+  revelar();
+})();
+</script>
+</body>
+</html>
